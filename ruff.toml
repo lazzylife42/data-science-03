@@ -1,0 +1,3 @@
+[lint.per-file-ignores]
+# sys.path.append doit précéder l'import de utils
+"ex0*/*.py" = ["E402"]

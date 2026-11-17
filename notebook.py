@@ -1,5 +1,4 @@
 import math
-import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 from utils.utils import load_dataset
