@@ -1,8 +1,8 @@
-from utils.utils import ROOT, correlation_factor, load_dataset
+from utils.utils import ROOT, correlation_factor, load_or_exit
 
 
 def main():
-	df_train = load_dataset(ROOT / "Train_knight.csv")
+	df_train = load_or_exit(ROOT / "Train_knight.csv")
 	y_val = (df_train["knight"] == "Jedi").astype(int)
 
 	results = {"knight": 1.0}

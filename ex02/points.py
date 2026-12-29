@@ -1,12 +1,12 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from utils.utils import ROOT, load_dataset, show_or_save
+from utils.utils import ROOT, load_or_exit, show_or_save
 
 
 def main():
-	df_train = load_dataset(ROOT / "Train_knight.csv")
-	df_test = load_dataset(ROOT / "Test_knight.csv")
+	df_train = load_or_exit(ROOT / "Train_knight.csv")
+	df_test = load_or_exit(ROOT / "Test_knight.csv")
 
 	feat_separate = ("Empowered", "Prescience")
 	feat_mix = ("Deflection", "Survival")

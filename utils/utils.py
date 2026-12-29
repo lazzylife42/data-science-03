@@ -1,4 +1,5 @@
 import math
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -13,6 +14,15 @@ def load_dataset(path) -> pd.DataFrame:
 	if not path.exists():
 		raise FileNotFoundError(f"Fichier introuvable : {path}")
 	return pd.read_csv(path)
+
+
+def load_or_exit(path) -> pd.DataFrame:
+	"""Load a CSV, or exit with a readable message instead of a traceback."""
+	try:
+		return load_dataset(path)
+	except (OSError, ValueError) as e:
+		print(f"Error: {e}", file=sys.stderr)
+		sys.exit(1)
 
 
 def correlation_factor(x_val, y_val):

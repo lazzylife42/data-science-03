@@ -11,12 +11,12 @@ uv run ex01/Correlation.py
 uv run ex02/points.py
 uv run ex03/standardization.py
 uv run ex04/Normalization.py
-uv run ex05/split.py
+uv run ex05/split.py Train_knight.csv
 ```
 
 Sans écran (Codespaces, backend `Agg`), les graphes sont sauvés en `.svg` au lieu d'être affichés.
 
-`utils/utils.py` contient le code commun (`ROOT`, `load_dataset`, `correlation_factor`, `show_or_save`). Il est installé comme paquet par `uv sync`, d'où `from utils.utils import ...` sans `sys.path`.
+`utils/utils.py` contient le code commun (`ROOT`, `load_or_exit`, `correlation_factor`, `show_or_save`). Il est installé comme paquet par `uv sync`, d'où `from utils.utils import ...` sans `sys.path`.
 
 ## Base
 
@@ -31,7 +31,7 @@ Sans écran (Codespaces, backend `Agg`), les graphes sont sauvés en `.svg` au l
 **TLDR** : un histogramme par feature, pour voir la forme de chaque distribution.
 
 - Figure 1 : les distributions de `Test_knight.csv`.
-- Figure 2 : Test et Train superposés. `stat="density"` est nécessaire car les deux fichiers n'ont pas la même taille.
+- Figure 2 : les distributions de `Train_knight.csv`, colorées par `knight` (`hue`). Deux couleurs bien séparées = feature utile pour distinguer les camps.
 - **Figure** = la fenêtre entière, **Axes** = un sous-graphe. `axes.flatten()` transforme la grille 2D en liste.
 - `seaborn` est construit sur `matplotlib` : `sns` dessine le contenu statistique, `plt` gère la structure.
 
@@ -109,7 +109,7 @@ En ex03 et ex04, chaque fichier est mis à l'échelle avec **ses propres** stati
 
 | question | réponse courte |
 |---|---|
-| ex00 : pourquoi `density` ? | comparer des fichiers de tailles différentes |
+| ex00 : que montre la couleur ? | si la feature sépare les Jedi des Sith |
 | ex01 : une corrélation de 0 veut dire aucun lien ? | non, aucun lien linéaire |
 | ex01 : et avec `Sith=1` ? | tous les signes s'inversent |
 | ex02 : pourquoi ces paires ? | les plus et les moins liées à `knight` |
