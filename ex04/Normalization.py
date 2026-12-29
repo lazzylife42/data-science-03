@@ -1,16 +1,14 @@
-import sys
+import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-from pathlib import Path
-import matplotlib.pyplot as plt	
-ROOT = Path(__file__).parents[1]
-sys.path.append(str(ROOT))
-from utils.utils import load_dataset
+
+from utils.utils import ROOT, load_dataset, show_or_save
 
 
 def normalize_data(x: pd.DataFrame) -> pd.DataFrame:
 	x = x.select_dtypes(include="number")
 	return (x - x.min()) / (x.max() - x.min())
+
 
 def main():
 	df_test = load_dataset(ROOT / "Test_knight.csv")
@@ -26,9 +24,14 @@ def main():
 	df_train_norm["knight"] = df_train["knight"]
 	print(df_train_norm)
 
-	sns.scatterplot(data=df_train_norm, x=feat_mix[0], y=feat_mix[1],
-					 hue="knight", palette={"Sith": "red", "Jedi": "blue"})
-	plt.show()
+	sns.scatterplot(
+		data=df_train_norm,
+		x=feat_mix[0],
+		y=feat_mix[1],
+		hue="knight",
+		palette={"Sith": "red", "Jedi": "blue"},
+	)
+	show_or_save(plt.gcf(), "normalization.svg")
 
 
 if __name__ == "__main__":

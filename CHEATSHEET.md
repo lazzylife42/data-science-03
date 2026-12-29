@@ -35,6 +35,7 @@ Racine carrée de la variance. Remet l'unité de mesure d'origine (la variance e
 
 ```python
 import math
+
 std = math.sqrt(variance)
 ```
 
@@ -47,7 +48,9 @@ $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \, e^{-\frac{(x-\mu)^2}{2\sigma^2}}$$
 
 ```python
 def normal_pdf(x, mean, std):
-    return (1 / (std * math.sqrt(2 * math.pi))) * math.exp(-((x - mean) ** 2) / (2 * std ** 2))
+	return (1 / (std * math.sqrt(2 * math.pi))) * math.exp(
+		-((x - mean) ** 2) / (2 * std**2)
+	)
 ```
 
 **Concept clé** : plus un échantillon est petit, plus sa courbe estimée s'écarte de la vraie distribution (théorème central limite / loi des grands nombres). Vérifiable en faisant varier la taille d'échantillon et en comparant les courbes.
@@ -81,11 +84,9 @@ Split classique : 70-80% train, 20-30% test (puis re-split train en train/valida
 
 ```python
 from sklearn.model_selection import train_test_split
+
 training, validation = train_test_split(
-    df_train,
-    test_size=0.2,
-    stratify=df_train["knight"],
-    random_state=42
+	df_train, test_size=0.2, stratify=df_train["knight"], random_state=42
 )
 ```
 
@@ -94,11 +95,13 @@ training, validation = train_test_split(
 
 **Vérifier que le split n'a pas biaisé les proportions** (utile en défense) :
 ```python
-proportions = pd.DataFrame({
-    "Avant": df_train["knight"].value_counts(normalize=True),
-    "Training": training["knight"].value_counts(normalize=True),
-    "Validation": validation["knight"].value_counts(normalize=True),
-})
+proportions = pd.DataFrame(
+	{
+		"Avant": df_train["knight"].value_counts(normalize=True),
+		"Training": training["knight"].value_counts(normalize=True),
+		"Validation": validation["knight"].value_counts(normalize=True),
+	}
+)
 proportions.T.plot(kind="bar", color=["red", "blue"])
 plt.xticks(rotation=45, ha="right")  # labels lisibles si plusieurs catégories
 ```
@@ -111,6 +114,7 @@ Si les barres sont quasi identiques entre les 3 groupes → le split ne biaise p
 ### Charger un CSV relatif au script (peu importe d'où on lance)
 ```python
 from pathlib import Path
+
 p = Path(__file__).parents[1]
 df = pd.read_csv(p / "fichier.csv")
 ```
@@ -128,8 +132,13 @@ features = df.select_dtypes(include="number").columns
 
 ### Scatterplot avec hue (visualiser la séparabilité de deux features)
 ```python
-sns.scatterplot(data=df, x="feat1", y="feat2",
-                 hue="target_col", palette={"Classe1": "red", "Classe2": "blue"})
+sns.scatterplot(
+	data=df,
+	x="feat1",
+	y="feat2",
+	hue="target_col",
+	palette={"Classe1": "red", "Classe2": "blue"},
+)
 ```
 `hue` colore chaque point selon la valeur d'une colonne catégorielle (assigne une couleur par classe unique + légende automatique). Sert à visualiser si deux features séparent bien les classes (nuages distincts) ou les mélangent (nuages superposés) — les features les plus/moins corrélées avec la target (cf. `correlation_factor`) donnent respectivement les paires qui séparent/mélangent.
 
@@ -137,8 +146,9 @@ sns.scatterplot(data=df, x="feat1", y="feat2",
 `select_dtypes` vire la target (souvent du texte) avant le calcul, il faut la rajouter après si tu en as besoin pour `hue` :
 ```python
 def standardize_data(x: pd.DataFrame) -> pd.DataFrame:
-    x = x.select_dtypes(include="number")
-    return (x - x.mean()) / x.std()
+	x = x.select_dtypes(include="number")
+	return (x - x.mean()) / x.std()
+
 
 df_std = standardize_data(df)
 df_std["target_col"] = df["target_col"]  # rajoutée telle quelle, jamais standardisée
@@ -153,8 +163,8 @@ fig, axes = plt.subplots(nrows=6, ncols=5, figsize=(20, 24))
 axes = axes.flatten()  # tableau 2D -> 1D pour boucler simplement
 
 for i, col in enumerate(features):
-    sns.histplot(df[col], ax=axes[i])
-    axes[i].set_title(col)
+	sns.histplot(df[col], ax=axes[i])
+	axes[i].set_title(col)
 
 plt.tight_layout()  # évite le chevauchement des titres/labels
 plt.show()
@@ -171,7 +181,10 @@ ax.legend()
 ### Tracer une fonction mathématique (ex: loi normale) sur un histogramme
 ```python
 import numpy as np
-x_values = np.linspace(df["col"].min(), df["col"].max(), 200)  # axe X lisse, indépendant des données réelles
+
+x_values = np.linspace(
+	df["col"].min(), df["col"].max(), 200
+)  # axe X lisse, indépendant des données réelles
 y_values = [normal_pdf(x, mean, std) for x in x_values]
 plt.plot(x_values, y_values, color="red", label="Loi normale")
 ```
@@ -188,12 +201,12 @@ $$r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2 \c
 
 ```python
 def correlation_factor(x_val, y_val):
-    x_mean = x_val.mean()
-    y_mean = y_val.mean()
-    covariance = sum((x - x_mean) * (y - y_mean) for x, y in zip(x_val, y_val))
-    sum_sq_x = sum((x - x_mean) ** 2 for x in x_val)
-    sum_sq_y = sum((y - y_mean) ** 2 for y in y_val)
-    return covariance / math.sqrt(sum_sq_x * sum_sq_y)
+	x_mean = x_val.mean()
+	y_mean = y_val.mean()
+	covariance = sum((x - x_mean) * (y - y_mean) for x, y in zip(x_val, y_val))
+	sum_sq_x = sum((x - x_mean) ** 2 for x in x_val)
+	sum_sq_y = sum((y - y_mean) ** 2 for y in y_val)
+	return covariance / math.sqrt(sum_sq_x * sum_sq_y)
 ```
 
 Le `/ len(...)` de la covariance s'annule avec celui du dénominateur — pas la peine de diviser.
@@ -218,9 +231,11 @@ Contrairement au C (lecture séquentielle gauche→droite), beaucoup de fonction
 ### Lambda — fonction anonyme en une ligne
 ```python
 lambda x: x * 2
+
+
 # équivaut à :
 def double(x):
-    return x * 2
+	return x * 2
 ```
 Limite : une seule expression, pas plusieurs instructions (pas de `def` multi-lignes en lambda).
 
@@ -230,7 +245,7 @@ Limite : une seule expression, pas plusieurs instructions (pas de `def` multi-li
 ```python
 results = {"Empowered": 0.79, "Push": -0.02}
 for col, r in sorted(results.items(), key=lambda item: item[1], reverse=True):
-    print(f"{col}: {r}")
+	print(f"{col}: {r}")
 ```
 `results.items()` → séquence de tuples `(clé, valeur)`. `key=lambda item: item[1]` dit "trie en te basant sur le 2e élément du tuple (la valeur), pas le tuple entier".
 
@@ -242,15 +257,18 @@ Une fonction définie à l'intérieur d'une autre a accès aux variables de la f
 
 ```python
 def main():
-    df_train = ...
-    def plot_overlay(col, ax):  # utilise df_train sans le recevoir en paramètre
-        sns.histplot(data=df_train[col], ax=ax)
+	df_train = ...
+
+	def plot_overlay(col, ax):  # utilise df_train sans le recevoir en paramètre
+		sns.histplot(data=df_train[col], ax=ax)
 ```
 
 ### Generator expression dans `sum`/`max`/`sorted`
 ```python
-sum(x for x in liste if x > 3)      # pas de [] : pas de liste intermédiaire construite en mémoire
-sum([x for x in liste if x > 3])    # fonctionne aussi mais moins économe
+sum(
+	x for x in liste if x > 3
+)  # pas de [] : pas de liste intermédiaire construite en mémoire
+sum([x for x in liste if x > 3])  # fonctionne aussi mais moins économe
 ```
 
 ---

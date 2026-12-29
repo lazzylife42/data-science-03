@@ -22,3 +22,4 @@ env/
 # Fichiers générés par ex05/split.py
 Training_knight.csv
 Validation_knight.csv
+*.svg
