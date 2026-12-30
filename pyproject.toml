@@ -1,7 +1,7 @@
 [project]
 name = "data-science-03"
 version = "1.0.0"
-requires-python = ">=3.15"
+requires-python = ">=3.13"
 description = "Piscine data science, module 3 (42)"
 readme = "README.md"
 authors = [
